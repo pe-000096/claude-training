@@ -1,6 +1,15 @@
 import { test, expect } from '@playwright/test';
+import { execSync } from 'child_process';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
+
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 test.describe('週報管理システム E2E テスト', () => {
+
+  test.beforeEach(() => {
+    execSync('php artisan migrate:fresh --seed', { cwd: projectRoot, stdio: 'ignore' });
+  });
 
   test('週報の作成 → 提出 → 承認フローを確認', async ({ page }) => {
     // 1. 一覧ページを表示

@@ -11,6 +11,7 @@
 - フレームワーク: Laravel 12.x (PHP 8.2+)
 - データベース: SQLite
 - テスト: PHPUnit (Laravel 標準)
+- E2Eテスト: Playwright
 - テンプレート: Blade
 
 ## ディレクトリ構成
