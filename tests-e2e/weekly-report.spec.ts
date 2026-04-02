@@ -51,4 +51,41 @@ test.describe('週報管理システム E2E テスト', () => {
     await expect(page.locator('.status-approved')).toBeVisible();
   });
 
+  test('週報を編集して内容が反映される', async ({ page }) => {
+    // 1. 一覧から最初のレポートの編集リンクをクリック
+    await page.goto('/reports');
+    const row = page.locator('tr').nth(1); // thead の次の最初の行
+    const authorName = await row.locator('td').first().textContent();
+    await row.locator('a', { hasText: '編集' }).click();
+
+    // 2. 編集画面が表示される
+    await expect(page.locator('h2', { hasText: '週報を編集' })).toBeVisible();
+
+    // 3. 既存値がフォームにセットされていることを確認
+    await expect(page.locator('#author_name')).not.toBeEmpty();
+
+    // 4. 内容を変更して保存
+    await page.fill('#content', '編集テスト: 内容を更新しました');
+    await page.click('button[type="submit"]');
+
+    // 5. 詳細画面にリダイレクトされ、変更が反映されている
+    await expect(page.locator('h2', { hasText: `${authorName} の週報` })).toBeVisible();
+    await expect(page.locator('.detail-content', { hasText: '編集テスト: 内容を更新しました' })).toBeVisible();
+  });
+
+  test('週報を削除すると一覧から消える', async ({ page }) => {
+    // 1. 一覧を表示し、最初のレポートを特定
+    await page.goto('/reports');
+    const row = page.locator('tr').nth(1);
+    const initialRowCount = await page.locator('tbody tr').count();
+
+    // 2. 削除リンクをクリック（確認ダイアログを承認）
+    page.on('dialog', dialog => dialog.accept());
+    await row.locator('a', { hasText: '削除' }).click();
+
+    // 3. 一覧に戻り、行数が減っていることを確認
+    await expect(page.locator('h2', { hasText: '週報一覧' })).toBeVisible();
+    await expect(page.locator('tbody tr')).toHaveCount(initialRowCount - 1);
+  });
+
 });
